@@ -5,6 +5,16 @@ Newest entries at the top. Never re-test a settled question without new
 justification.
 
 ---
+## 2026-11-29 (daily run)
+
+- Listing is coming off the market. Ads get paused under the daily rule.
+- Facebook lead campaign 52528831097516: 7 days $116.89, click rate 5.49%,
+  41 results (12 form leads, 11 chats, 6 replied). Cost per form lead
+  about $9.74.
+- YouTube 24114799139: 7 days $37.69, click rate 0.44% (was 0.56%).
+- Lesson: the lead setup ran near $10 per form lead. Reuse it if relisted.
+
+---
 ## 2026-11-28 (daily run) — Google clicks back, Facebook steady
 
 - Facebook lead campaign 52528831097516: 7 days $121.57, click rate 5.41%,
