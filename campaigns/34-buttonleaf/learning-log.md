@@ -5,6 +5,14 @@ Newest entries at the top. Never re-test a settled question without new
 justification.
 
 ---
+## 2026-11-30 (Ray in chat)
+
+- Ray said stop Buttonleaf. Paused Facebook lead campaign 52528831097516
+  and YouTube 24114799139.
+- Final read: about $11 per form lead on Facebook. Reuse the lead-form
+  setup on the next listing.
+
+---
 ## 2026-11-30 (daily run)
 
 - Facebook lead campaign 52528831097516: 7 days $126.07, click rate 4.90%

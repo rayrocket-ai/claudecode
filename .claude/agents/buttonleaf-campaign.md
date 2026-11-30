@@ -130,6 +130,9 @@ exposure. State that day:
 
 # Fix queue
 
+RAY, CHAT 2026-11-30: Buttonleaf stopped (both campaigns paused). Focus is
+53 Alpha. Ray will name the next listings.
+
 RAY APPROVED TO RUN (chat, 2026-11-15): YouTube video ads for 53 Alpha,
 34 Buttonleaf, 85 Sidney and 97 Jackman, shown near each property (25 km),
 to in-market home buyers, and monitored daily. Budget stays $5/day per
