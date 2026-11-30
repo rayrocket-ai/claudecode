@@ -4,6 +4,15 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-11-30 (daily run)
+
+- YouTube 24273515703: 7 days $38.78, click rate 0.08% (was 0.04%).
+  Google logged 7 clicks across the account on Nov 29, the most since
+  Nov 22.
+- Facebook awareness 52516371756316: 7 days $40.40, click rate 0.05%.
+- Still for sale; ads stay on.
+
+---
 ## 2026-11-29 (daily run)
 
 - YouTube 24273515703: 7 days $39.43, click rate 0.04% (flat).

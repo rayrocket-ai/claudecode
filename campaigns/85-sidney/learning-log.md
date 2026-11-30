@@ -4,6 +4,11 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-11-30 (daily run)
+
+- Still paused at $7/day. Needs Ray in the chat to switch on.
+
+---
 ## 2026-11-29 (daily run)
 
 - Still paused at $7/day. Needs Ray in the chat to switch on.
