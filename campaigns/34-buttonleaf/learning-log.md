@@ -5,6 +5,12 @@ Newest entries at the top. Never re-test a settled question without new
 justification.
 
 ---
+## 2026-12-01 (daily run)
+
+- Both campaigns paused since Nov 30. Last 7 days: Facebook $109.48,
+  32 results; YouTube $33.95.
+
+---
 ## 2026-11-30 (Ray in chat)
 
 - Ray said stop Buttonleaf. Paused Facebook lead campaign 52528831097516
