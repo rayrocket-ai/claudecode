@@ -5,6 +5,12 @@ Newest entries at the top. Never re-test a settled question without new
 justification.
 
 ---
+## 2026-12-02 (daily run)
+
+- Both still paused. 7-day window now: Facebook $91.78, 29 results;
+  YouTube $29.14. No spend on Dec 1.
+
+---
 ## 2026-12-01 (daily run)
 
 - Both campaigns paused since Nov 30. Last 7 days: Facebook $109.48,
