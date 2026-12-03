@@ -5,6 +5,12 @@ Newest entries at the top. Never re-test a settled question without new
 justification.
 
 ---
+## 2026-12-03 (daily run)
+
+- Both still paused. 7-day window: Facebook $76.59, 22 results; YouTube
+  $24.49. No spend since Nov 30.
+
+---
 ## 2026-12-02 (daily run)
 
 - Both still paused. 7-day window now: Facebook $91.78, 29 results;
