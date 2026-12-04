@@ -5,6 +5,12 @@ Newest entries at the top. Never re-test a settled question without new
 justification.
 
 ---
+## 2026-12-04 (daily run)
+
+- Both campaigns paused since Nov 30 on Ray's order (Google 24114799139,
+  Meta 52528831097516). Ads stay paused.
+
+---
 ## 2026-12-03 (daily run)
 
 - Both still paused. 7-day window: Facebook $76.59, 22 results; YouTube

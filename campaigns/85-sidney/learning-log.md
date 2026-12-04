@@ -4,6 +4,11 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-04 (daily run)
+
+- Still paused at $7/day (24461687730), on hold. No change.
+
+---
 ## 2026-12-03 (daily run)
 
 - Still paused at $7/day. On hold while focus is on 53 Alpha.
