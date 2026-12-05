@@ -5,6 +5,11 @@ Newest entries at the top. Never re-test a settled question without new
 justification.
 
 ---
+## 2026-12-05 (daily run)
+
+- Both campaigns still paused on Ray's order. No spend since Nov 30.
+
+---
 ## 2026-12-04 (daily run)
 
 - Both campaigns paused since Nov 30 on Ray's order (Google 24114799139,
