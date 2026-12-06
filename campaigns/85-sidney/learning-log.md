@@ -4,6 +4,12 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-06 (daily run)
+
+- Still paused at $7/day (24461687730), on hold. Do not switch on until
+  Ray confirms listing status.
+
+---
 ## 2026-12-05 (daily run)
 
 - Still paused at $7/day (24461687730), on hold.
