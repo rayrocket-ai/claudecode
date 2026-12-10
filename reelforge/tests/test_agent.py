@@ -3,7 +3,7 @@
 No network here: the brain is driven by a fake client that records what was
 sent and replays a scripted answer. What these tests pin down is the part that
 would be wrong even with a perfect model -- that the request carries the real
-agent prompt, forces the tool, caches the system prompt, and that the answer
+agent prompt, asks for the tool, caches the system prompt, and that the answer
 flows through the same compose and render path as /reels.
 """
 
@@ -104,7 +104,11 @@ def test_find_clips_forces_the_tool_and_caches_the_system_prompt():
 
     call = client.calls[0]
     assert call["model"] == "m-test"
-    assert call["tool_choice"] == {"type": "tool", "name": "submit_highlights"}
+    # Current models refuse a forced tool_choice: the tool is offered with auto
+    # and the request says to answer through it.
+    assert call["tool_choice"] == {"type": "auto"}
+    assert "`submit_highlights` tool" in call["messages"][0]["content"]
+    assert call["max_tokens"] <= agent.CREATE_MAX_TOKENS
     assert call["tools"][0]["input_schema"] is HIGHLIGHTS_SCHEMA
     assert call["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert "What makes a clip" in call["system"][0]["text"]

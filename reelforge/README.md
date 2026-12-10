@@ -154,6 +154,22 @@ In Claude Code, posts and carousels are `/post` (the `post-designer` agent) and 
 `~/reelforge/memory/brand.json`. The formats, measured from reference
 reels, are in [docs/REFERENCE-FORMATS.md](docs/REFERENCE-FORMATS.md).
 
+## The studio: a video agent
+
+```bash
+reelforge studio clone-voice --sample my-reel.mp4      # once: your voice, via ElevenLabs
+reelforge studio run ai-tech                           # topic -> script -> voice -> animation -> reel
+reelforge studio run real-estate --topic "What the rate hold means for Barrie buyers"
+reelforge studio ready                                 # what is waiting to become a Metricool draft
+```
+
+Two series (AI & tech; Ray Homes real estate), each with its own voice brief,
+rules, look, hashtags and call to action. Topics come from your list, your own
+reels, or the web (cited). Every reel ends as a Metricool **draft** for you to
+approve; nothing posts itself. In Claude Code: `/studio <series>` (the
+`scriptwriter` and `motion-designer` agents) and `/studio publish`. See
+[docs/STUDIO.md](docs/STUDIO.md).
+
 ## Design notes worth knowing
 
 **Emoji render as PNG overlays, not ASS glyphs.** libass colour-emoji support
@@ -185,7 +201,7 @@ commands/    slash commands (/edit, /reels, /vlog, /reel-study, /reel-doctor, /r
              -- linked into Claude Code via the repo's .claude/commands
 agents/      subagents: video-editor (the whole job), editor (picks reel moments),
              producer (shapes episodes), critic (QC), post-designer, carousel-writer,
-             camera-director, motion-designer -- linked via .claude/agents
+             camera-director, motion-designer, scriptwriter -- linked via .claude/agents
 remotion/    the Remotion render engine (React compositions; npm install here)
 skills/      ffmpeg recipes, caption styles, platform specs
 core/        the engine: ingest, analyse, compose, render, qc, hardware

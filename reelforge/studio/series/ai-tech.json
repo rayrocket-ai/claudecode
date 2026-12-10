@@ -1,0 +1,24 @@
+{
+  "name": "ai-tech",
+  "title": "AI & Tech, explained",
+  "niche": "AI models, agents, chips and the tools people actually use, explained in under a minute",
+  "audience": "Founders, operators and curious builders who want to know what changed in AI this week and what to do about it",
+  "voice": "Straight into the topic, no preamble. A smart friend explaining over coffee: plain words, short sentences, one idea per sentence, any technical term explained the first time it appears. Confident, never hype. Calm, slightly deadpan; end on what it means for the viewer.",
+  "rules": [
+    "Invent no numbers, benchmarks, prices, dates or quotes: every one comes from a cited source",
+    "Never claim a product does something it has not shipped; say 'announced' when it is only announced",
+    "No investment or financial advice about companies or stocks",
+    "No em dashes, no 'just', no 'game changer', 'revolutionary', 'in today's video' or 'let me know'",
+    "No fake urgency"
+  ],
+  "sources": ["list", "trending", "repurpose"],
+  "trending": "AI models, agents, chips and tools released or announced in the last 7 days. Prefer primary sources (the company's own post, the paper, the filing) over aggregators and social posts",
+  "repurpose_dir": "",
+  "length": [35, 55],
+  "theme": "space",
+  "hashtags": ["#ai", "#tech", "#aitools", "#artificialintelligence"],
+  "cta": ["FOLLOW FOR\nAI, EXPLAINED", "NEW ONE EVERY DAY"],
+  "disclaimer": "",
+  "networks": ["instagram", "tiktok", "youtube"],
+  "photos": true
+}

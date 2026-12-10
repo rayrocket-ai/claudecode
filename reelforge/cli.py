@@ -1031,6 +1031,162 @@ def cmd_angles(args) -> int:
     return 0
 
 
+# --------------------------------------------------------------------------
+# studio: topic -> script -> voice -> motion -> reel -> Metricool draft
+# --------------------------------------------------------------------------
+
+def _studio_tools(args, *, need_brain: bool):
+    """The pipeline's reach outside itself: model, network, renderers."""
+    from .core import agent as agent_mod
+    from .core import animate as anim
+    from .core import brand as brand_mod
+    from .core import studio as st
+
+    brain = None
+    if need_brain:
+        try:
+            agent_mod.default_client()
+            brain = agent_mod.Brain(model=getattr(args, "model", None))
+        except agent_mod.AgentError as exc:
+            print(f"note: no model available ({exc}); give --script and --spec, "
+                  "or the job waits for them", file=sys.stderr)
+    profile = hardware.profile(_root())
+    brand = brand_mod.load(_root() / "memory")
+
+    def render_motion(motion, out):
+        return anim.render(motion, out, accent=brand.accent, draft=args.draft,
+                           concurrency=getattr(profile, "render_parallelism", 2))
+
+    def render_edl(edl_path, edl, dst):
+        return _render_edl(edl_path, edl, dst, profile, draft=args.draft,
+                           engine="remotion", qc_passes=2)
+
+    return st.Tools(brain=brain, reel_text=lambda path: _reel_words(path, profile),
+                    render_edl=render_edl, render_motion=render_motion,
+                    log=lambda msg: print(msg, file=sys.stderr))
+
+
+def _json_arg(value: str | None) -> dict | None:
+    if not value:
+        return None
+    path = Path(value).expanduser()
+    text = path.read_text(encoding="utf-8") if path.exists() else value
+    from .core import animate as anim
+    return anim.load_spec(text)
+
+
+def cmd_studio(args) -> int:
+    """The autonomous studio. Every action prints JSON a person or an agent can act on."""
+    from .core import animate as anim
+    from .core import photos as photos_mod
+    from .core import studio as st
+    from .core import voice as voice_mod
+
+    root = _root()
+    action = args.action
+    try:
+        if action == "series":
+            out = []
+            for name in st.list_series(root):
+                s = st.load_series(name, root)
+                out.append({"name": name, "title": s.title, "sources": s.sources,
+                            "queued": len(st.read_topics(root, name)),
+                            "made": len([r for r in st.history(root, name) if r.get("status") == "scripted"]),
+                            "length": s.length, "networks": s.networks})
+            print(json.dumps(out, indent=2))
+            return 0
+
+        if action == "clone-voice":
+            samples = [Path(p).expanduser().resolve() for p in args.sample or []]
+            if not samples:
+                print("error: give --sample <a video or audio of you talking> (repeatable)", file=sys.stderr)
+                return 2
+            clip = voice_mod.extract_sample(samples, root / "studio" / "voice-sample.mp3")
+            voice_id = voice_mod.clone(args.name or "ReelForge voice", [clip])
+            path = voice_mod.save_voice(root / "studio" / "voice.json", voice_id, args.name or "ReelForge voice")
+            print(json.dumps({"voice_id": voice_id, "saved": str(path),
+                              "sample_seconds": voice_mod.probe_duration(clip)}, indent=2))
+            return 0
+
+        if action == "topics":
+            series = st.load_series(args.series, root)
+            if args.add:
+                st.add_topics(root, series.name, args.add)
+            print(json.dumps({"series": series.name, "file": str(st.topics_path(root, series.name)),
+                              "queue": st.read_topics(root, series.name),
+                              "unused_reels": [str(p) for p in st.unused_reels(series, root)][:10]},
+                             indent=2))
+            return 0
+
+        if action == "next":
+            series = st.load_series(args.series, root)
+            topic = st.pick_topic(series, root, topic=args.topic, source=args.source)
+            reel_text = ""
+            if topic.kind == "repurpose":
+                reel_text = _reel_words(Path(topic.reel), hardware.profile(_root()))
+            past = [r.get("title", "") for r in st.history(root, series.name) if r.get("title")]
+            print(json.dumps({"series": series.name, "topic": topic.__dict__,
+                              "research": topic.kind == "trending",
+                              "request": st.script_request(series, topic, past=past, reel_text=reel_text)},
+                             indent=2))
+            return 0
+
+        if action == "run":
+            series = st.load_series(args.series, root) if args.series else None
+            if args.job:
+                job = st.Job.load(Path(args.job).expanduser().resolve())
+                series = st.load_series(job.series, root)
+            else:
+                if series is None:
+                    print("error: give a series (or --job to resume one)", file=sys.stderr)
+                    return 2
+                topic = st.pick_topic(series, root, topic=args.topic, source=args.source)
+                job = st.new_job(series, topic, root)
+            script, spec = _json_arg(args.script), _json_arg(args.spec)
+            tools = _studio_tools(args, need_brain=(script is None and not job.done("script"))
+                                  or (spec is None and not job.done("motion")))
+            job = st.run(job, series, root, tools, script=script, spec=spec,
+                         voice_mode=args.voice, photos=not args.no_photos,
+                         stop_after=args.stop_after, draft=args.draft,
+                         style_profile=_style_profile())
+            print(json.dumps({"job": str(job.dir), "stage": job.stage, "status": job.status,
+                              "title": job.title, "files": job.files, "notes": job.notes,
+                              "usage": job.usage,
+                              "next": None if job.status == "ready" else
+                              ("write a motion spec for " + str(job.file("motion-request.md"))
+                               + " and resume: reelforge studio run --job " + str(job.dir)
+                               + " --spec SPEC.json") if job.stage == "photos" else
+                              ("resume: reelforge studio run --job " + str(job.dir))},
+                             indent=2))
+            return 0 if job.status in ("ready", "working") else 1
+
+        if action == "ready":
+            plans = [st.publish_plan(j, media_base=args.media_base or "")
+                     for j in st.jobs(root, series=args.series, status="ready")]
+            print(json.dumps(plans, indent=2))
+            return 0
+
+        if action == "jobs":
+            print(json.dumps([{"job": str(j.dir), "series": j.series, "title": j.title,
+                               "stage": j.stage, "status": j.status, "notes": j.notes[-3:]}
+                              for j in st.jobs(root, series=args.series)], indent=2))
+            return 0
+
+        if action == "mark":
+            if not args.job or not args.status:
+                print("error: mark needs --job and --status", file=sys.stderr)
+                return 2
+            job = st.set_status(st.Job.load(Path(args.job).expanduser().resolve()),
+                                args.status, args.note or "", root)
+            print(json.dumps({"job": str(job.dir), "status": job.status}, indent=2))
+            return 0
+    except (st.StudioError, voice_mod.VoiceError, photos_mod.PhotoError, anim.MotionError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(f"error: unknown studio action {action!r}", file=sys.stderr)
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     _load_env_file()
     ap = argparse.ArgumentParser(prog="reelforge")
@@ -1214,6 +1370,34 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dir", default=None, help="default: <edit>-angles/ beside the EDL")
     p.add_argument("--results", default=None, help="where generated clips are (default <dir>/results)")
     p.set_defaults(func=cmd_angles)
+
+    p = sub.add_parser("studio", help="autonomous studio: topic -> script -> voice -> "
+                                      "animated reel -> Metricool draft")
+    p.add_argument("action", choices=["series", "clone-voice", "topics", "next", "run",
+                                      "ready", "jobs", "mark"])
+    p.add_argument("series", nargs="?", default=None, help="ai-tech, real-estate, ...")
+    p.add_argument("--add", action="append", help="topics: queue a topic (repeatable)")
+    p.add_argument("--topic", default=None, help="run/next: make this topic now")
+    p.add_argument("--source", choices=["list", "repurpose", "trending"], default=None,
+                   help="run/next: take the topic from this source only")
+    p.add_argument("--job", default=None, help="run: resume this job folder; mark: the job")
+    p.add_argument("--script", default=None, help="run: a script JSON (file or text) instead of the model")
+    p.add_argument("--spec", default=None, help="run: a motion spec JSON instead of the model")
+    p.add_argument("--voice", choices=["clone", "none"], default="clone",
+                   help="clone: ElevenLabs in your voice (default); none: silent, timed at reading pace")
+    p.add_argument("--no-photos", action="store_true", help="draw every object; fetch no photos")
+    p.add_argument("--stop-after", choices=["script", "voice", "photos", "motion", "render"],
+                   default=None)
+    p.add_argument("--draft", action="store_true", help="fast, lower-quality renders")
+    p.add_argument("--sample", action="append", help="clone-voice: a video/audio of you talking")
+    p.add_argument("--name", default=None, help="clone-voice: the voice's name in ElevenLabs")
+    p.add_argument("--status", choices=["working", "ready", "drafted", "posted", "rejected", "failed"],
+                   default=None, help="mark: the new status")
+    p.add_argument("--note", default=None, help="mark: e.g. the Metricool planner URL")
+    p.add_argument("--media-base", default=None,
+                   help="ready: public URL the outbox is served at (else upload to Drive)")
+    p.add_argument("--model", default=None)
+    p.set_defaults(func=cmd_studio)
 
     p = sub.add_parser("study", help="learn a style from a reference video")
     p.add_argument("video")

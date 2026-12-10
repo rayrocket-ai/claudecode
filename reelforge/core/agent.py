@@ -10,7 +10,7 @@ It is deliberately the *same* brain, not a second one:
 - The system prompts **are** ``agents/editor.md`` and ``agents/producer.md``.
   Improve the editorial judgment there and both paths improve; there is no
   copy to drift.
-- The output is forced through a tool whose input schema **is**
+- The output comes back through a tool whose input schema **is**
   ``highlights.HIGHLIGHTS_SCHEMA`` / ``vlog.EPISODE_SCHEMA`` -- the exact JSON
   the subagents return -- and it is saved to disk before anything else
   happens. Every decision the model made is a file you can read, edit, and
@@ -44,7 +44,8 @@ from .post import POST_SCHEMA
 #: was the good one, whether a clip stands alone -- is exactly where a stronger
 #: model earns its cost, and one call per video is cheap against a human edit.
 DEFAULT_MODEL = "claude-opus-5-5"
-MAX_TOKENS = 16000
+#: Room for adaptive thinking plus a full motion spec; requests stream.
+MAX_TOKENS = 64000
 
 AGENTS_DIR = Path(__file__).resolve().parents[1] / "agents"
 
@@ -191,14 +192,40 @@ def default_client():
     return anthropic.Anthropic()
 
 
+#: Models that take server-side fallbacks: when one declines a request, the
+#: API re-runs it on a model chosen by the decline's category, inside the
+#: same call, instead of the run simply stopping.
+FALLBACK_MODELS = {"claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5",
+                   "claude-opus-5", "claude-sonnet-5-5"}
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
+#: Models that take ``output_config.effort``. Editorial decisions run at high.
+EFFORT_MODELS = FALLBACK_MODELS | {"claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6",
+                                   "claude-sonnet-5", "claude-sonnet-4-6", "claude-haiku-5-5"}
+#: Live web search, run on Anthropic's side: the scriptwriter uses it to find
+#: what is trending this week and to check every number it says out loud.
+WEB_SEARCH = {"type": "web_search_20260318", "name": "web_search", "max_uses": 8}
+#: A non-streaming request is held under this so it cannot time out.
+CREATE_MAX_TOKENS = 16000
+#: Server tools can pause a long turn; it is resumed this many times at most.
+MAX_CONTINUES = 4
+
+
 class Brain:
-    """Calls Claude with one forced tool and returns its input as the decision."""
+    """Calls Claude with one submit tool and returns that tool's input as the decision.
+
+    Current models do not take a forced ``tool_choice``, so the tool is offered
+    with ``auto`` and the request ends with an explicit instruction to answer
+    through it. If a turn ends in prose anyway, the model is asked once more,
+    in the same conversation, to submit -- and only then is it an error.
+    """
 
     def __init__(self, client=None, model: str | None = None,
-                 max_tokens: int = MAX_TOKENS):
+                 max_tokens: int = MAX_TOKENS, *, stream: bool = True, effort: str = "high"):
         self._client = client
         self.model = model or os.environ.get("REELFORGE_MODEL") or DEFAULT_MODEL
         self.max_tokens = max_tokens
+        self.stream = stream
+        self.effort = effort
 
     @property
     def client(self):
@@ -206,38 +233,78 @@ class Brain:
             self._client = default_client()
         return self._client
 
+    def _send(self, kwargs: dict):
+        """One request: streamed through the beta surface when the client has it.
+
+        Streaming lets a long decision (a full motion spec, with thinking) run
+        to completion without an HTTP timeout; the beta surface is what
+        carries the fallbacks parameter.
+        """
+        beta = getattr(self.client, "beta", None)
+        messages = getattr(beta, "messages", None)
+        if self.stream and messages is not None and hasattr(messages, "stream"):
+            extra: dict = {}
+            if self.model in FALLBACK_MODELS:
+                extra = {"betas": [FALLBACK_BETA], "fallbacks": "default"}
+            with messages.stream(**kwargs, **extra) as stream:
+                return stream.get_final_message()
+        return self.client.messages.create(
+            **{**kwargs, "max_tokens": min(kwargs["max_tokens"], CREATE_MAX_TOKENS)})
+
     def _ask(self, *, system: str, request: str, tool: str, schema: dict,
-             description: str) -> Decision:
-        response = self.client.messages.create(
+             description: str, server_tools: list[dict] | None = None) -> Decision:
+        kwargs: dict[str, Any] = dict(
             model=self.model,
             max_tokens=self.max_tokens,
             # The system prompt is identical on every call, so it is cached:
             # a batch of videos pays for it once.
             system=[{"type": "text", "text": system,
                      "cache_control": {"type": "ephemeral"}}],
-            tools=[{"name": tool, "description": description, "input_schema": schema}],
-            # Forcing the tool is what makes the answer machine-readable every
-            # time -- no prose to parse, no "here are the clips:" preamble.
-            tool_choice={"type": "tool", "name": tool},
-            messages=[{"role": "user", "content": request}],
+            tools=[*(server_tools or []),
+                   {"name": tool, "description": description, "input_schema": schema}],
+            tool_choice={"type": "auto"},
         )
-        if getattr(response, "stop_reason", None) == "max_tokens":
-            raise AgentError(
-                f"the model ran out of output tokens ({self.max_tokens}) before "
-                "finishing its decision; raise max_tokens or shorten the source")
-        block = next((b for b in getattr(response, "content", [])
-                      if getattr(b, "type", None) == "tool_use"
-                      and getattr(b, "name", None) == tool), None)
-        if block is None:
-            raise AgentError("the model did not return a decision through the tool")
-        payload = block.input if isinstance(block.input, dict) else json.loads(block.input)
-        usage = getattr(response, "usage", None)
-        return Decision(
-            payload=payload,
-            model=self.model,
-            input_tokens=int(getattr(usage, "input_tokens", 0) or 0),
-            output_tokens=int(getattr(usage, "output_tokens", 0) or 0),
-        )
+        if self.model in EFFORT_MODELS and self.effort:
+            kwargs["output_config"] = {"effort": self.effort}
+        messages: list[dict] = [{"role": "user", "content": (
+            request + f"\n\nAnswer by calling the `{tool}` tool once with your complete "
+            "decision. Do not answer in prose.")}]
+        tokens_in = tokens_out = 0
+        nudged = False
+        for _ in range(MAX_CONTINUES + 2):
+            response = self._send({**kwargs, "messages": messages})
+            usage = getattr(response, "usage", None)
+            tokens_in += int(getattr(usage, "input_tokens", 0) or 0)
+            tokens_out += int(getattr(usage, "output_tokens", 0) or 0)
+            stop = getattr(response, "stop_reason", None)
+            content = list(getattr(response, "content", []) or [])
+            if stop == "refusal":
+                details = getattr(response, "stop_details", None)
+                why = getattr(details, "explanation", None) or getattr(details, "category", None)
+                raise AgentError("the model declined this request"
+                                 + (f" ({why})" if why else "") + "; rephrase the brief")
+            # A cut-off turn can hold a truncated tool call; never use it.
+            if stop == "max_tokens":
+                raise AgentError(
+                    f"the model ran out of output tokens ({self.max_tokens}) before "
+                    "finishing its decision; raise max_tokens or shorten the source")
+            block = next((b for b in content if getattr(b, "type", None) == "tool_use"
+                          and getattr(b, "name", None) == tool), None)
+            if block is not None:
+                payload = block.input if isinstance(block.input, dict) else json.loads(block.input)
+                return Decision(payload=payload, model=getattr(response, "model", None) or self.model,
+                                input_tokens=tokens_in, output_tokens=tokens_out)
+            # Keep the whole turn (thinking, searches and all): the next request
+            # only ever appends to the conversation.
+            messages.append({"role": "assistant", "content": content})
+            if stop == "pause_turn":
+                continue
+            if nudged:
+                break
+            messages.append({"role": "user", "content":
+                             f"Submit it now: call the `{tool}` tool with the complete decision."})
+            nudged = True
+        raise AgentError("the model did not return a decision through the tool")
 
     def find_clips(self, transcript: Transcript, signals: Signals | None, *,
                    count: int, book: Playbook, style_profile: str | None = None) -> Decision:
@@ -294,4 +361,18 @@ class Brain:
             tool="submit_carousels",
             schema=CAROUSEL_SCHEMA,
             description="Submit the carousels.",
+        )
+
+    def write_script(self, request: str, *, research: bool = False,
+                     style_profile: str | None = None) -> Decision:
+        """Write a reel's voiceover script; with ``research``, search the web first."""
+        from .studio import SCRIPT_SCHEMA
+
+        return self._ask(
+            system=agent_prompt("scriptwriter", style_profile),
+            request=request,
+            tool="submit_script",
+            schema=SCRIPT_SCHEMA,
+            description="Submit the script, its caption and its sources.",
+            server_tools=[WEB_SEARCH] if research else None,
         )

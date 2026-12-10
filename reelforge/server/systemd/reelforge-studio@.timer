@@ -1,0 +1,14 @@
+[Unit]
+Description=Daily ReelForge studio reel for the %I series
+Documentation=https://github.com/rayrocket-ai/claudecode/tree/main/reelforge/docs/STUDIO.md
+
+[Timer]
+# Overnight, so the draft is waiting in the morning. Enable once per series:
+#   systemctl --user enable --now reelforge-studio@ai-tech.timer
+#   systemctl --user enable --now reelforge-studio@real-estate.timer
+OnCalendar=*-*-* 03:20
+RandomizedDelaySec=40m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
