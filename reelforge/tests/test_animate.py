@@ -335,3 +335,12 @@ def test_cli_place_needs_an_edit(tmp_path, capsys):
     from reelforge import cli
     assert cli.main(["animate", "--script", SCRIPT, "--place", "card"]) == 2
     assert "--place needs --edl" in capsys.readouterr().err
+
+
+def test_a_wrapping_headline_near_the_top_is_kept_on_screen():
+    from reelforge.core import animate as a
+    two = {"id": "h", "kind": "headline", "text": "THE CATCH: [TRUST]", "y": 0.1}
+    one = {"id": "h", "kind": "headline", "text": "[GOAL]", "y": 0.5}
+    assert a.headline_height(two) > 1.8 * a.headline_height({"text": "[GOAL]"})
+    assert "moved" in a._keep_in_frame(two) and two["y"] - a.headline_height(two) / 2 >= a.FRAME_MARGIN
+    assert a._keep_in_frame(one) is None and one["y"] == 0.5

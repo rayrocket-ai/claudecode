@@ -300,6 +300,38 @@ def _resolve_path(raw: str, base: Path | None) -> str:
     return str(p.resolve())
 
 
+#: Headlines are drawn this size (Remotion: fontSize = 0.115 x their width),
+#: centred on their y, and wrap; the margin keeps a wrapped one on screen.
+HEADLINE_SIZE = 0.115
+HEADLINE_W = 0.9
+FRAME_MARGIN = 0.07   # room for the camera: a push scales the stage past the frame edge
+
+
+def headline_height(c: dict, *, width: int = WIDTH, height: int = HEIGHT) -> float:
+    """How tall a headline draws, 0-1 of frame height, from how its words wrap."""
+    w_px = float(c.get("w") or HEADLINE_W) * width
+    size = HEADLINE_SIZE * w_px
+    lines, used = 1, 0.0
+    for token in str(c.get("text") or "").split():
+        word = (len(token.strip("[]")) * 0.68 + 0.24) * size   # heavy caps, plus the word gap
+        if used and used + word > w_px:
+            lines, used = lines + 1, 0.0
+        used += word
+    return lines * 1.08 * size / height
+
+
+def _keep_in_frame(c: dict) -> str | None:
+    """Move a headline that would wrap off the top or bottom back inside the frame."""
+    half = headline_height(c) / 2
+    y = float(c.get("y", 0.5))
+    lo, hi = FRAME_MARGIN + half, 1 - FRAME_MARGIN - half
+    fixed = min(max(y, lo), hi)
+    if abs(fixed - y) > 1e-3:
+        c["y"] = round(fixed, 3)
+        return f"headline {c.get('id')!r} moved from y {y:.2f} to {fixed:.2f} so it stays on screen"
+    return None
+
+
 def build(spec: dict, words: list[Word], *, base: Path | None = None, tail: float = 0.5) -> Motion:
     """Resolve a spec against timed words. Raises :class:`MotionError` on a broken spec."""
     if not words:
@@ -355,6 +387,10 @@ def build(spec: dict, words: list[Word], *, base: Path | None = None, tail: floa
                 c["src"] = _resolve_path(c["src"], base)
                 if not Path(c["src"]).exists():
                     raise MotionError(f"scene {i + 1}: image {cid!r} not found: {c['src']}")
+            if c["kind"] == "headline":
+                moved = _keep_in_frame(c)
+                if moved:
+                    notes.append(f"scene {i + 1}: {moved}")
             ids[cid] = c
             comps.append(c)
         for c in comps:
