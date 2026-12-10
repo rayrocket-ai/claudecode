@@ -175,6 +175,10 @@ def test_voice_errors_say_what_to_do(tmp_path, monkeypatch):
     monkeypatch.setenv("ELEVENLABS_API_KEY", "bad")
     with pytest.raises(voice.VoiceError, match="refused the key"):
         voice.speak("hi", "V", tmp_path / "x.mp3", http=FakeHttp([("text-to-speech", 401, b"{}")]))
+    plan = json.dumps({"detail": {"code": "subscription_required",
+                                  "message": "Instantly cloned voices are not available"}}).encode()
+    with pytest.raises(voice.VoiceError, match="Starter plan"):
+        voice.speak("hi", "V", tmp_path / "x.mp3", http=FakeHttp([("text-to-speech", 401, plan)]))
 
 
 def test_clone_sends_the_sample_and_saves_the_id(tmp_path, monkeypatch):
@@ -327,6 +331,14 @@ def test_run_with_the_model_end_to_end_silent(root):
     assert plan["drive_upload"]["base64Content"].startswith("sha256:")
     assert plan["info"]["draft"] is True
     assert [r["status"] for r in st.history(root, s.name)] == ["scripted", "ready"]
+
+
+def test_stopping_before_motion_leaves_the_brief_for_the_designer(root):
+    s = st.load_series("ai-tech", root)
+    job = st.new_job(s, st.Topic(kind="list", text="x"), root)
+    job = st.run(job, s, root, fake_tools(), script=good_script(), voice_mode="none",
+                 photos=False, stop_after="photos")
+    assert job.stage == "photos" and "Animate these" in job.file("motion-request.md").read_text()
 
 
 def test_a_job_waits_for_a_spec_when_there_is_no_model_and_resumes(root):

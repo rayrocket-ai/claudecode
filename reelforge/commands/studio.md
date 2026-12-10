@@ -14,7 +14,11 @@ your steps. Nothing is ever published: the reel ends as a Metricool
 
 ## `setup-voice <video> [<video> ...]` (once)
 
-`reelforge studio clone-voice --sample <video> --name "<their name>"`. It
+First `reelforge studio voice`: if the user already has a clone on the
+account, `reelforge studio voice --use <voice_id>` and stop. Otherwise
+`reelforge studio clone-voice --sample <video> --name "<their name>"`.
+A clone only speaks on a paid ElevenLabs plan (Starter for instant clones,
+Creator for professional ones). Either way it
 needs `ELEVENLABS_API_KEY`: on the box in `~/reelforge/env` (mode 600); in a
 cloud session, request it as a network secret for `api.elevenlabs.io`. Never
 ask for it in chat.

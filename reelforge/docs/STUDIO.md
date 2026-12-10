@@ -63,6 +63,18 @@ Each script is then read with timestamps, and those character timings become
 the word timings that drive both the captions and the animation, the same
 way a transcript does for filmed footage.
 
+Already have a clone in ElevenLabs? Use it instead of making another:
+
+```bash
+reelforge studio voice                          # your cloned and professional voices
+reelforge studio voice --use <voice_id>
+```
+
+**Plan.** ElevenLabs only reads with a cloned voice on a paid plan: Starter
+or above for an instant clone, Creator or above for a professional clone.
+On the free plan every request with a clone is refused, and the job stops
+at the voice stage with that message; stock voices work on any plan.
+
 `--voice none` skips ElevenLabs: the script is timed at reading pace and the
 reel is silent. Use it to check the picture.
 

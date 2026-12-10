@@ -1108,6 +1108,20 @@ def cmd_studio(args) -> int:
                               "sample_seconds": voice_mod.probe_duration(clip)}, indent=2))
             return 0
 
+        if action == "voice":
+            path = root / "studio" / "voice.json"
+            if args.use:
+                found = {v["voice_id"]: v for v in voice_mod.voices()}
+                if args.use not in found:
+                    print(f"error: no voice {args.use!r} on this ElevenLabs account; "
+                          "run `reelforge studio voice` to list them", file=sys.stderr)
+                    return 2
+                voice_mod.save_voice(path, args.use, found[args.use]["name"])
+            current = voice_mod.load_voice(path)
+            mine = [v for v in voice_mod.voices() if v["category"] in ("cloned", "professional")]
+            print(json.dumps({"using": current, "saved": str(path), "your_voices": mine}, indent=2))
+            return 0
+
         if action == "topics":
             series = st.load_series(args.series, root)
             if args.add:
@@ -1373,7 +1387,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("studio", help="autonomous studio: topic -> script -> voice -> "
                                       "animated reel -> Metricool draft")
-    p.add_argument("action", choices=["series", "clone-voice", "topics", "next", "run",
+    p.add_argument("action", choices=["series", "clone-voice", "voice", "topics", "next", "run",
                                       "ready", "jobs", "mark"])
     p.add_argument("series", nargs="?", default=None, help="ai-tech, real-estate, ...")
     p.add_argument("--add", action="append", help="topics: queue a topic (repeatable)")
@@ -1391,6 +1405,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--draft", action="store_true", help="fast, lower-quality renders")
     p.add_argument("--sample", action="append", help="clone-voice: a video/audio of you talking")
     p.add_argument("--name", default=None, help="clone-voice: the voice's name in ElevenLabs")
+    p.add_argument("--use", default=None, help="voice: use this existing ElevenLabs voice id")
     p.add_argument("--status", choices=["working", "ready", "drafted", "posted", "rejected", "failed"],
                    default=None, help="mark: the new status")
     p.add_argument("--note", default=None, help="mark: e.g. the Metricool planner URL")

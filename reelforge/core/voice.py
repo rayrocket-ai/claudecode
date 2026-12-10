@@ -127,6 +127,17 @@ def _multipart(fields: dict[str, str], files: list[tuple[str, Path]]) -> tuple[b
 
 
 def _check(status: int, body: bytes, what: str) -> Any:
+    try:
+        detail = (json.loads(body).get("detail") or {}) if body else {}
+    except (json.JSONDecodeError, AttributeError):
+        detail = {}
+    if isinstance(detail, dict) and detail.get("code") == "subscription_required":
+        raise VoiceError(
+            f"{what}: the ElevenLabs plan does not cover this voice ({detail.get('message', '')}). "
+            "Cloned voices need the Starter plan or above (instant clones) or Creator "
+            "(professional clones); stock voices work on any plan.")
+    if isinstance(detail, dict) and detail.get("code") == "missing_permissions":
+        raise VoiceError(f"{what}: the ElevenLabs key lacks a permission ({detail.get('message', '')})")
     if status == 401:
         raise VoiceError(f"{what}: ElevenLabs refused the key (401). Check ELEVENLABS_API_KEY.")
     if status >= 400:
@@ -179,6 +190,16 @@ def clone(name: str, samples: list[Path], *, http: Http | None = None,
     if not voice_id:
         raise VoiceError(f"cloning the voice: no voice id came back ({str(data)[:200]})")
     return voice_id
+
+
+def voices(*, http: Http | None = None) -> list[dict]:
+    """The voices on the account: id, name, category (premade, cloned, professional)."""
+    http = http or Http(timeout=30)
+    status, raw = http.request("GET", f"{API}/v1/voices",
+                               headers={"xi-api-key": _key(), "Accept": "application/json"})
+    data = _check(status, raw, "listing voices")
+    return [{"voice_id": v.get("voice_id"), "name": v.get("name"), "category": v.get("category")}
+            for v in data.get("voices", [])]
 
 
 def save_voice(path: Path, voice_id: str, name: str) -> Path:

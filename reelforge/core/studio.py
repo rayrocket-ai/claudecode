@@ -707,8 +707,6 @@ def run(job: Job, series: Series, root: Path, tools: Tools, *,
         photos_mod.save_credits(credits, credits_path)
         job.files["credits"] = "credits.json"
         job.mark("photos")
-        if stop("photos"):
-            return job
     credits = [photos_mod.Credit(**c) for c in json.loads(credits_path.read_text(encoding="utf-8"))]
     photo_paths = [str(job.file("photos") / c.file) for c in credits]
 
@@ -719,6 +717,9 @@ def run(job: Job, series: Series, root: Path, tools: Tools, *,
         ask = motion_request(words, photo_paths, job.title, series, duration)
         request_path.write_text(ask, encoding="utf-8")
         job.files["motion_request"] = "motion-request.md"
+        job.save()
+        if stop("photos"):
+            return job
         motion = report = None
         if spec is None and tools.brain is None:
             job.save()
