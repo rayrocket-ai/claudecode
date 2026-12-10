@@ -4,6 +4,16 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-10 (daily run)
+
+- YouTube 24273515703: 7 days $40.91, 3 clicks, click rate 0.05%,
+  about $13.64 a click. Dec 9: $5.06, 772 views, 0 clicks.
+- Facebook awareness 52516371756316: 7 days $39.73, 11 clicks, click rate
+  0.06%, no leads. Dec 9: $5.31, 4 clicks.
+- Read: YouTube now the weakest it has been (3 clicks a week). About
+  $80 a week, no ad leads. Proposal to Ray stands.
+
+---
 ## 2026-12-09 (daily run)
 
 - YouTube 24273515703: 7 days $40.75, 4 clicks, click rate 0.06%,
