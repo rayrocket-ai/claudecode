@@ -134,6 +134,7 @@ class Overlay:
     anim: Literal["pop", "fade", "none"] = "pop"
     comp: str = ""                   # remotion/hyperframes composition name
     props: dict[str, Any] = field(default_factory=dict)
+    asset: str = ""                  # image/video a graphic shows (the floating card)
 
 
 @dataclass

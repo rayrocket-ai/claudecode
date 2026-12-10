@@ -1,5 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Composition} from 'remotion';
+import {Animate} from './animate/Animate';
+import type {AnimateProps} from './animate/types';
 import {Carousel, type CarouselProps} from './Carousel';
 import {Edit} from './Edit';
 import {GRAPHICS} from './graphics';
@@ -26,6 +28,8 @@ const EMPTY_EDIT: EditProps = {
       fontFamily: 'Inter, "DejaVu Sans", sans-serif',
       anchor: 'bottom',
       box: false,
+    uppercase: false,
+    chip: false,
     },
   },
   overlays: [],
@@ -66,6 +70,8 @@ const EMPTY_CAROUSEL: CarouselProps = {
   height: 1350,
 };
 
+const EMPTY_ANIMATE: AnimateProps = {fps: 30, width: 1080, height: 1920, durationInFrames: 30, theme: 'space', accent: '#FF6B2C', scenes: []};
+
 const GRAPHIC_IDS: [string, GraphicName][] = [
   ['LowerThird', 'lower-third'],
   ['Callout', 'callout'],
@@ -104,6 +110,21 @@ export const Root: React.FC = () => (
       // One frame per slide: rendered with --sequence, frame N is slide N.
       calculateMetadata={({props}) => ({
         durationInFrames: Math.max(1, props.slides.length),
+        width: props.width,
+        height: props.height,
+      })}
+    />
+    <Composition
+      id="Animate"
+      component={Animate}
+      defaultProps={EMPTY_ANIMATE}
+      durationInFrames={30}
+      fps={30}
+      width={1080}
+      height={1920}
+      calculateMetadata={({props}) => ({
+        durationInFrames: Math.max(1, props.durationInFrames),
+        fps: props.fps,
         width: props.width,
         height: props.height,
       })}

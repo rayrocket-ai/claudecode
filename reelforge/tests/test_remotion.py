@@ -570,3 +570,69 @@ def test_shots_become_per_shot_props_with_continuous_source_time():
 def test_single_shot_segments_have_no_shot_props():
     props, _ = props_for(edl())
     assert all(s["shots"] == [] for s in props["segments"])
+
+
+# --------------------------------------------------------------------------
+# reference 4: chip captions, the cards graphics
+# --------------------------------------------------------------------------
+
+def test_chip_captions_are_small_capitals_on_a_plate():
+    ws = words(("the", 0.0, 0.3, False), ("number", 0.3, 0.6, False),
+               ("one", 0.6, 0.9, False), ("use", 0.9, 1.2, False))
+    props, _ = props_for(edl(captions=Captions(style="chip", words=ws)))
+    style = props["captions"]["style"]
+    assert style["chip"] is True and style["uppercase"] is True and style["box"] is False
+    assert "Bebas Neue" in style["fontFamily"]
+    assert style["highlight"] == "#FFD400"
+    assert [len(p["words"]) for p in props["captions"]["pages"]] == [3, 1]
+
+
+def test_chip_style_in_the_ffmpeg_engine_is_a_boxed_capital_line():
+    from reelforge.core.render import ass
+    text = ass.build(words(("hi", 0.0, 0.4, False)), Target(), "chip")
+    style_line = next(l for l in text.splitlines() if l.startswith("Style: RF"))
+    assert style_line.split(",")[15] == "3"             # BorderStyle 3: an opaque box
+    assert "HI" in text and "hi" not in text.split("[Events]")[1]
+
+
+def test_captions_step_aside_while_the_hook_title_is_up():
+    ws = words(("how", 0.2, 0.5, False), ("to", 0.5, 0.8, False), ("later", 5.0, 5.4, True))
+    ovs = [Overlay(type="remotion", comp="title", at=0.0, dur=4.0, props={"text": "How to"})]
+    props, warnings = props_for(edl(captions=Captions(words=ws), overlays=ovs))
+    assert [p["words"][0]["text"] for p in props["captions"]["pages"]] == ["later"]
+    assert props["overlays"][0]["comp"] == "title" and warnings == []
+
+
+def test_card_assets_are_staged_and_passed_by_name(tmp_path):
+    clip = tmp_path / "demo.mp4"
+    clip.write_bytes(b"x")
+    ovs = [Overlay(type="remotion", comp="card", at=1.0, dur=3.0, asset=str(clip), anchor="tl"),
+           Overlay(type="remotion", comp="card", at=5.0, dur=1.0, asset=str(tmp_path / "gone.png")),
+           Overlay(type="remotion", comp="card", at=7.0, dur=1.0)]
+    src = tmp_path / "src.mp4"
+    src.write_bytes(b"x")
+    e = edl(source=str(src), overlays=ovs)
+    st = rm.stage(e, tmp_path / "job")
+    assert (tmp_path / "job" / "public" / st.assets[str(clip)]).exists()
+    assert any("overlay asset not found" in w for w in st.warnings)
+    props, warnings = rm.build_props(e, INFO, st)
+    assert len(props["overlays"]) == 1
+    card = props["overlays"][0]["props"]
+    assert card["src"] == st.assets[str(clip)] and card["isVideo"] is True and card["anchor"] == "tl"
+    assert sum("skipped" in w for w in warnings) == 2
+
+
+def test_every_cards_graphic_is_registered_in_the_composition():
+    graphics = (Path(rm.__file__).parents[2] / "remotion" / "src" / "graphics.tsx").read_text()
+    for name in ("title", "header", "card", "tag", "cta"):
+        assert rm.GRAPHIC_ALIASES[name] == name
+        assert f"  {name}: " in graphics
+
+
+def test_the_ffmpeg_engine_names_the_cards_graphics_it_cannot_draw(tmp_path):
+    from reelforge.core.render import ffmpeg_renderer as fr
+    e = edl(overlays=[Overlay(type="remotion", comp="title", at=0.0, dur=3.0, props={"text": "x"}),
+                      Overlay(type="remotion", comp="card", at=1.0, dur=2.0, asset="/a.mp4")])
+    prepared, warnings = fr._prepare_sequences(e, tmp_path)
+    assert prepared == []
+    assert len(warnings) == 2 and all("needs the Remotion engine" in w for w in warnings)

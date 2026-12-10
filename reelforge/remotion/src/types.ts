@@ -67,6 +67,8 @@ export type CaptionStyle = {
   box: boolean; // white on a full-width black bar -- the split-screen seam caption
   marginX: number; // px each side
   fontFamily: string;
+  uppercase: boolean;
+  chip: boolean; // each card on a dark plate that hugs the words
 };
 
 export type Captions = {enabled: boolean; style: CaptionStyle; pages: CaptionPage[]};
@@ -83,7 +85,7 @@ export type EmojiOverlay = {
   anim: 'pop' | 'fade' | 'none';
 };
 
-export type GraphicName = 'lower-third' | 'callout' | 'kinetic' | 'progress';
+export type GraphicName = 'lower-third' | 'callout' | 'kinetic' | 'progress' | 'title' | 'header' | 'card' | 'tag' | 'cta';
 
 export type GraphicOverlay = {
   kind: 'graphic';

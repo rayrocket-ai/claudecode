@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/bebas-neue": "5.2.5",
     "@remotion/cli": "4.0.539",
     "@remotion/renderer": "4.0.539",
     "react": "19.1.0",

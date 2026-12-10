@@ -59,7 +59,19 @@ GRAPHIC_ALIASES = {
     "callout": "callout", "Callout": "callout",
     "kinetic": "kinetic", "Kinetic": "kinetic",
     "progress": "progress", "Progress": "progress",
+    # Reference 4 (docs/REFERENCE-FORMATS.md): the talking-head-with-cards set.
+    "title": "title", "Title": "title",
+    "header": "header", "Header": "header",
+    "card": "card", "Card": "card",
+    "tag": "tag", "Tag": "tag",
+    "cta": "cta", "Cta": "cta", "CTA": "cta",
 }
+
+#: Graphics that take the caption's place while they are up: the hook title
+#: sits where the captions would, and the reference shows no captions under it.
+CAPTION_HIDERS = {"title"}
+
+CHIP_FONT = '"Bebas Neue", "Inter Display", Inter, "DejaVu Sans Condensed", sans-serif'
 
 #: Emoji size as a fraction of frame height -- the same as the ffmpeg engine.
 EMOJI_SIZE = 0.09
@@ -262,6 +274,18 @@ def stage(edl: EDL, job: Path) -> Staged:
             _place(path, public / name)
             staged.assets[raw] = name
 
+    for ov in edl.overlays:
+        raw = ov.asset
+        if not raw or raw in staged.assets:
+            continue
+        path = Path(raw)
+        if not path.exists():
+            staged.warnings.append(f"overlay asset not found: {path}")
+            continue
+        name = f"overlay-{len(staged.assets)}{path.suffix.lower() or '.png'}"
+        _place(path, public / name)
+        staged.assets[raw] = name
+
     for index, slot in enumerate(edl.broll):
         if not slot.source:
             continue
@@ -417,9 +441,13 @@ def build_props(edl: EDL, info: media.MediaInfo, staged: Staged) -> tuple[dict, 
     # --- captions ----------------------------------------------------------
     style = ass.STYLES.get(edl.captions.style, ass.STYLES["karaoke-bold"])
     pages = []
+    hidden = [(ov.at, ov.at + ov.dur) for ov in edl.overlays
+              if ov.type in ("remotion", "hyperframes") and GRAPHIC_ALIASES.get(ov.comp) in CAPTION_HIDERS]
     if edl.captions.enabled and edl.captions.words:
         for group in ass.group_words(edl.captions.words, style, target):
             first, last = group[0], group[-1]
+            if any(a - 0.05 <= first.start < b for a, b in hidden):
+                continue
             start_f = frames(first.start, fps)
             pages.append({
                 "from": start_f,
@@ -448,7 +476,9 @@ def build_props(edl: EDL, info: media.MediaInfo, staged: Staged) -> tuple[dict, 
             "anchor": "center" if boxed else "bottom",
             "box": boxed,
             "marginX": int(round(width * style.margin_ratio)),
-            "fontFamily": FONT_STACK,
+            "fontFamily": CHIP_FONT if style.chip else FONT_STACK,
+            "uppercase": style.upper,
+            "chip": style.chip,
         },
     }
 
@@ -505,8 +535,19 @@ def build_props(edl: EDL, info: media.MediaInfo, staged: Staged) -> tuple[dict, 
                     f"overlay composition {ov.comp!r} is not built in "
                     f"(have {sorted(set(GRAPHIC_ALIASES.values()))}), skipped")
                 continue
+            props = dict(ov.props)
+            if ov.asset:
+                if ov.asset not in staged.assets:
+                    warnings.append(f"{comp} overlay at {ov.at}s: asset missing, skipped")
+                    continue
+                props["src"] = staged.assets[ov.asset]
+                props["isVideo"] = Path(ov.asset).suffix.lower() in VIDEO_EXTS
+            elif comp == "card":
+                warnings.append(f"card overlay at {ov.at}s has no asset, skipped")
+                continue
+            props.setdefault("anchor", ov.anchor)
             overlays.append({"kind": "graphic", "from": start_f, "duration": dur_f,
-                             "comp": comp, "props": dict(ov.props)})
+                             "comp": comp, "props": props})
         else:
             warnings.append(f"overlay type {ov.type!r} not yet supported, skipped")
 

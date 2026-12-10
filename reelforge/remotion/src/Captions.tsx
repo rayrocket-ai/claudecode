@@ -49,6 +49,51 @@ export const Captions: React.FC<{captions: CaptionsProps; hideFrom?: number}> = 
     );
   });
 
+  if (s.chip) {
+    // Condensed capitals on a dark plate that hugs the words. Sized from the
+    // style, so the plate is as wide as the phrase and no wider.
+    return (
+      <AbsoluteFill>
+        <div
+          style={{
+            position: 'absolute',
+            left: s.marginX,
+            right: s.marginX,
+            bottom: (1 - s.positionY) * height,
+            textAlign: 'center',
+            transform: `scale(${0.9 + 0.1 * enter})`,
+            transformOrigin: '50% 100%',
+            opacity: Math.min(1, enter * 1.6),
+          }}
+        >
+          <span
+            style={{
+              display: 'inline-block',
+              background: s.outline,
+              borderRadius: s.fontSize * 0.14,
+              padding: `${s.fontSize * 0.12}px ${s.fontSize * 0.3}px ${s.fontSize * 0.04}px`,
+              fontFamily: s.fontFamily,
+              fontWeight: 400,
+              fontSize: s.fontSize,
+              lineHeight: 1.1,
+              letterSpacing: '0.01em',
+              textTransform: s.uppercase ? 'uppercase' : 'none',
+            }}
+          >
+            {page.words.map((w, i) => {
+              const active = frame >= w.start && frame < w.end;
+              return (
+                <span key={i} style={{margin: '0 0.12em', color: active ? s.highlight : s.color}}>
+                  {w.text}
+                </span>
+              );
+            })}
+          </span>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
   if (s.box) {
     return (
       <AbsoluteFill>

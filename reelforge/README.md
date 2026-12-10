@@ -133,9 +133,25 @@ are exported to a generative video tool and locked back onto the voice. In
 Claude Code: `/camera` (the `camera-director` agent). See
 [docs/VIRTUAL-CAMERA.md](docs/VIRTUAL-CAMERA.md).
 
+## Talking head with cards, and animated explainers
+
+```bash
+# hook title, section headers, floating cards, logo tags, CTA boxes, small chip captions
+reelforge post reel.edl.json --spec cards.json --render          # "format": "cards"
+
+# a script (or a span of the edit) becomes scenes of moving 3D parts, timed to the words
+reelforge animate --edl reel.edl.json --from 4.5 --to 19 --place card
+reelforge render reel-animated.edl.json
+```
+
+Every explainer is checked against a density budget measured from a reference
+reel: key animations, kinds of move, actions per word, components per scene,
+share of real 3D. In Claude Code: `/animate` (the `motion-designer` agent).
+See [docs/ANIMATE.md](docs/ANIMATE.md).
+
 In Claude Code, posts and carousels are `/post` (the `post-designer` agent) and `/carousel`
 (the `carousel-writer` agent). Colours and the handle come from
-`~/reelforge/memory/brand.json`. The formats, measured from two reference
+`~/reelforge/memory/brand.json`. The formats, measured from reference
 reels, are in [docs/REFERENCE-FORMATS.md](docs/REFERENCE-FORMATS.md).
 
 ## Design notes worth knowing
@@ -168,7 +184,8 @@ truth.
 commands/    slash commands (/edit, /reels, /vlog, /reel-study, /reel-doctor, /reel-feedback)
              -- linked into Claude Code via the repo's .claude/commands
 agents/      subagents: video-editor (the whole job), editor (picks reel moments),
-             producer (shapes episodes), critic (QC) -- linked via .claude/agents
+             producer (shapes episodes), critic (QC), post-designer, carousel-writer,
+             camera-director, motion-designer -- linked via .claude/agents
 remotion/    the Remotion render engine (React compositions; npm install here)
 skills/      ffmpeg recipes, caption styles, platform specs
 core/        the engine: ingest, analyse, compose, render, qc, hardware

@@ -43,6 +43,8 @@ class CaptionStyle:
     max_words: int = 4
     position: float = 0.72           # vertical centre, fraction of height
     margin_ratio: float = 0.06       # horizontal margin, fraction of width
+    upper: bool = False              # set in capitals
+    chip: bool = False               # each card on its own dark box, sized to the words
 
     def max_chars(self, target: "Target") -> int:
         """Characters that actually fit on one line at this size.
@@ -72,6 +74,14 @@ STYLES = {
     "seam": CaptionStyle(name="seam", size_ratio=0.028, max_words=4,
                          highlight="&H00FFFFFF", outline_w=0.0, bold=0,
                          position=0.5),
+    # Small condensed capitals, two or three words, on a dark chip that hugs
+    # the words; the word being spoken turns yellow. Studied from a reference
+    # where the captions stay out of the way of on-screen cards and titles
+    # (docs/REFERENCE-FORMATS.md, reference 4). Bebas Neue ships with the
+    # Remotion project; the ffmpeg engine falls back to the system sans.
+    "chip": CaptionStyle(name="chip", font="Bebas Neue", size_ratio=0.03, max_words=3,
+                         highlight="&H0000D4FF", outline="&H50000000", outline_w=6.0,
+                         bold=0, position=0.80, upper=True, chip=True),
 }
 
 
@@ -137,7 +147,9 @@ def header(target: Target, style: CaptionStyle, position: float | None = None) -
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding",
         f"Style: RF,{style.font},{size},{style.primary},{style.highlight},"
-        f"{style.outline},&H64000000,{style.bold},0,0,0,100,100,0,0,1,"
+        # BorderStyle 3 draws an opaque box (in the outline colour) behind
+        # each line instead of an outline -- the chip style's dark plate.
+        f"{style.outline},&H64000000,{style.bold},0,0,0,100,100,0,0,{3 if style.chip else 1},"
         f"{style.outline_w},{style.shadow},2,{margin_h},{margin_h},{margin_v},1",
         "",
         "[Events]",
@@ -174,7 +186,7 @@ def dialogue_lines(groups: list[list[CaptionWord]], style: CaptionStyle) -> list
             hold = max(1, int(round((word.end - word.start) * 100)))
             if lead:
                 pieces.append(f"{{\\k{lead}}}")
-            text = _escape(word.text)
+            text = _escape(word.text.upper() if style.upper else word.text)
             if index:
                 text = " " + text
             pieces.append(f"{{\\kf{hold}}}{text}")

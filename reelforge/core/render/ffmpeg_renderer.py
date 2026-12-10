@@ -237,11 +237,19 @@ def _prepare_overlays(edl: EDL, temp_root: Path):
     return prepared, warnings
 
 
+#: The cards-format graphics (reference 4) exist only as Remotion components.
+REMOTION_ONLY = {"title", "header", "card", "tag", "cta"}
+
+
 def _prepare_sequences(edl: EDL, temp_root: Path):
     """Render animated overlays through their motion backend."""
     prepared, warnings = [], []
     for overlay in edl.overlays:
         if overlay.type not in motion.BACKENDS:
+            continue
+        if overlay.comp.lower() in REMOTION_ONLY:
+            warnings.append(f"the {overlay.comp} graphic at {overlay.at}s needs the Remotion "
+                            "engine; it was not drawn")
             continue
         try:
             seq = motion.render_overlay(

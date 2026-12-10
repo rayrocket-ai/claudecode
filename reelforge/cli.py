@@ -697,7 +697,7 @@ def _style_profile() -> str | None:
 
 
 def cmd_post(args) -> int:
-    """Lay out an edit as a post: showcase, explainer or full, with an end card."""
+    """Lay out an edit as a post: showcase, explainer, cards or full, with an end card."""
     from .core import agent as agent_mod
     from .core import brand as brand_mod
     from .core import post as post_mod
@@ -757,6 +757,115 @@ def cmd_post(args) -> int:
                                        engine=args.engine or "remotion", qc_passes=args.qc_passes)
     print(json.dumps(report, indent=2))
     return 0 if not problems else 1
+
+
+def cmd_animate(args) -> int:
+    """Script (or a span of an edit) -> scenes of moving parts, checked against the density budget."""
+    from .core import agent as agent_mod
+    from .core import animate as anim
+    from .core import brand as brand_mod
+
+    edl = None
+    if args.edl:
+        edl_path = Path(args.edl).expanduser().resolve()
+        edl = EDL.load(edl_path)
+        start = float(args.start or 0.0)
+        end = float(args.end) if args.end is not None else edl.duration
+        words = anim.words_from_edl(edl, start, end)
+        stem = edl_path.name.replace(".edl.json", "").replace(".json", "")
+        outdir = Path(args.outdir).expanduser().resolve() if args.outdir else edl_path.parent
+    else:
+        script = _text_arg(args.script)
+        if not script.strip():
+            print("error: give --script TEXT (or @file), or --edl with --from/--to", file=sys.stderr)
+            return 2
+        words = anim.words_from_script(script)
+        start, end = 0.0, None
+        stem = args.name or "explainer"
+        outdir = Path(args.outdir).expanduser().resolve() if args.outdir else Path.cwd()
+    if not words:
+        print("error: no words in that span to animate (does the edit have captions?)", file=sys.stderr)
+        return 2
+    if args.place and edl is None:
+        print("error: --place needs --edl: it puts the explainer into that edit", file=sys.stderr)
+        return 2
+    outdir.mkdir(parents=True, exist_ok=True)
+    photos = [str(Path(p).expanduser().resolve()) for p in args.photos or []]
+    missing = [p for p in photos if not Path(p).exists()]
+    if missing:
+        print("error: photos not found:\n  " + "\n  ".join(missing), file=sys.stderr)
+        return 2
+
+    spec_path = outdir / f"{stem}-animate.json"
+    usage: dict = {"model": "spec given"}
+    if args.spec:
+        given = Path(args.spec).expanduser().resolve()
+        spec = anim.load_spec(given.read_text(encoding="utf-8"))
+        base = given.parent
+        motion, report = _build_motion(anim, spec, words, base)
+        if motion is None:
+            return 2
+    else:
+        brain = agent_mod.Brain(model=args.model)
+        ask = anim.request(words, photos=photos, topic=args.topic or "", place=args.place or "")
+        motion = report = None
+        for attempt in range(2):
+            try:
+                decision = brain.design_motion(ask, style_profile=_style_profile())
+            except agent_mod.AgentError as exc:
+                print(f"error: {exc}", file=sys.stderr)
+                return 2
+            spec, usage = decision.payload, decision.usage()
+            motion, report = _build_motion(anim, spec, words, None)
+            if motion is not None and report.ok:
+                break
+            why = report.problems if report else ["the spec did not build (see above)"]
+            ask += ("\n\n## Your last spec fell short -- fix these and resubmit the whole spec\n\n"
+                    + "\n".join(f"- {p}" for p in why))
+        if motion is None:
+            return 2
+        base = None
+    if args.theme:
+        motion.theme = args.theme
+    spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
+    board = outdir / f"{stem}-animate.md"
+    board.write_text(anim.breakdown(motion, report), encoding="utf-8")
+
+    result: dict = {"spec": str(spec_path), "breakdown": str(board), "ok": report.ok,
+                    "problems": report.problems, "notes": motion.notes,
+                    "scenes": len(motion.scenes), "duration": motion.duration, "usage": usage}
+    if args.render or args.place:
+        if not report.ok and not args.force:
+            print(json.dumps(result, indent=2))
+            print("error: below the density budget (see problems); fix the spec or pass --force",
+                  file=sys.stderr)
+            return 1
+        video = outdir / f"{stem}-animate.mp4"
+        brand = brand_mod.load(_root() / "memory")
+        try:
+            anim.render(motion, video, accent=brand.accent, draft=args.draft,
+                        concurrency=getattr(hardware.profile(_root()), "render_parallelism", 2))
+        except anim.MotionError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        result["video"] = str(video)
+        if args.place:
+            span = min((end or edl.duration) - start, motion.duration)
+            placed = anim.place(edl, video, start, span, args.place)
+            placed_path = edl_path.with_name(f"{stem}-animated.edl.json")
+            placed.save(placed_path)
+            result["edl"] = str(placed_path)
+    print(json.dumps(result, indent=2))
+    return 0 if report.ok else 1
+
+
+def _build_motion(anim, spec: dict, words, base):
+    try:
+        motion = anim.build(spec, words, base=base)
+    except anim.MotionError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return None, None
+    return motion, anim.check(motion)
 
 
 def _reel_words(path: Path, profile) -> str:
@@ -1019,14 +1128,14 @@ def main(argv: list[str] | None = None) -> int:
                    help="replay a saved highlights/episode JSON instead of calling the API")
     p.set_defaults(func=cmd_edit)
 
-    p = sub.add_parser("post", help="lay out an edit as a post: showcase, explainer or full, with an end card")
+    p = sub.add_parser("post", help="lay out an edit as a post: showcase, explainer, cards or full, with an end card")
     p.add_argument("edl")
     p.add_argument("--spec", default=None,
                    help="a post spec JSON (written by hand or by the post-designer agent); "
                         "without it Claude designs one from the edit and --assets")
     p.add_argument("--assets", nargs="*", default=None,
                    help="images/videos the designer may place in the top panel")
-    p.add_argument("--format", choices=["showcase", "explainer", "full"], default=None,
+    p.add_argument("--format", choices=["showcase", "explainer", "cards", "full"], default=None,
                    help="override the spec's format")
     p.add_argument("--keyword", default=None, help="end-card comment keyword, e.g. EDIT")
     p.add_argument("--offer", default=None, help="what commenters get, for the end card")
@@ -1037,6 +1146,28 @@ def main(argv: list[str] | None = None) -> int:
                    help="default remotion: the split layout and end card are drawn there")
     p.add_argument("--model", default=None)
     p.set_defaults(func=cmd_post)
+
+    p = sub.add_parser("animate", help="animated explainer: a script becomes scenes of moving 3D parts")
+    p.add_argument("--script", default=None, help="the words, or @file")
+    p.add_argument("--edl", default=None, help="animate a span of this edit, timed to its captions")
+    p.add_argument("--from", dest="start", type=float, default=None, help="span start, output seconds")
+    p.add_argument("--to", dest="end", type=float, default=None, help="span end, output seconds")
+    p.add_argument("--spec", default=None,
+                   help="a motion spec JSON (by hand or by the motion-designer agent); "
+                        "without it Claude designs one")
+    p.add_argument("--photos", nargs="*", default=None,
+                   help="real photos of the things named, built into 3D objects")
+    p.add_argument("--topic", default=None, help="one line on what it is about")
+    p.add_argument("--theme", choices=["space", "paper", "dark"], default=None)
+    p.add_argument("--place", choices=["card", "full"], default=None,
+                   help="put the render into the --edl: a floating card beside the speaker, or full frame")
+    p.add_argument("--render", action="store_true")
+    p.add_argument("--draft", action="store_true")
+    p.add_argument("--force", action="store_true", help="render even if below the density budget")
+    p.add_argument("--name", default=None, help="file stem for a script (default explainer)")
+    p.add_argument("--outdir", default=None)
+    p.add_argument("--model", default=None)
+    p.set_defaults(func=cmd_animate)
 
     p = sub.add_parser("carousel", help="write and draw Instagram carousels")
     p.add_argument("--problem", default=None, help="the audience's problem (text or @file)")

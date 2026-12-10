@@ -36,6 +36,7 @@ from .highlights import HIGHLIGHTS_SCHEMA, Clip, parse
 from .playbook import Playbook
 from .transcribe import Transcript
 from .vlog import EPISODE_SCHEMA
+from .animate import MOTION_SCHEMA
 from .carousel import CAROUSEL_SCHEMA
 from .post import POST_SCHEMA
 
@@ -273,6 +274,16 @@ class Brain:
             tool="submit_post",
             schema=POST_SCHEMA,
             description="Submit the post layout.",
+        )
+
+    def design_motion(self, request: str, *, style_profile: str | None = None) -> Decision:
+        """Break words into scenes and choreograph the moving parts of each."""
+        return self._ask(
+            system=agent_prompt("motion-designer", style_profile),
+            request=request,
+            tool="submit_motion",
+            schema=MOTION_SCHEMA,
+            description="Submit the motion spec.",
         )
 
     def write_carousel(self, request: str, *, style_profile: str | None = None) -> Decision:

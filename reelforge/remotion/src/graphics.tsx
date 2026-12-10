@@ -1,5 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Card, Cta, Header, Tag, Title} from './cards';
 import {CLAMP} from './ease';
 import type {Anchor, EmojiOverlay, GraphicName} from './types';
 
@@ -136,6 +137,11 @@ export const GRAPHICS: Record<GraphicName, React.FC<any>> = {
   callout: Callout,
   kinetic: Kinetic,
   progress: Progress,
+  title: Title,
+  header: Header,
+  card: Card,
+  tag: Tag,
+  cta: Cta,
 };
 
 const MARGIN = 48;
