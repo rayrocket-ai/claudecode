@@ -5,6 +5,11 @@ Newest entries at the top. Never re-test a settled question without new
 justification.
 
 ---
+## 2026-12-11 (daily run)
+
+- Both campaigns paused. No spend.
+
+---
 ## 2026-12-10 (daily run)
 
 - Both campaigns paused. No spend.
