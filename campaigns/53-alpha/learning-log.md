@@ -4,6 +4,18 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-13 (daily run)
+
+- YouTube 24273515703: Dec 6-12 $35.57, 3 clicks, 6,160 views, click rate
+  0.05%, about $11.86 a click. Dec 12: $5.05, 951 views, 0 clicks (Dec 11:
+  $5.07, 755, 1).
+- Facebook awareness 52516371756316: Dec 6-12 $34.94, 12 clicks, 16,828
+  impressions, click rate 0.07%, about $2.91 a click, no leads. Dec 12:
+  $5.21, 1 click (Dec 11: $5.01, 3).
+- Read: flat. Proposal sent to Ray Dec 12: lead-form ads on Alpha, Jackman,
+  Brocklesby and Dixon at $5/day per platform. Waiting on his yes.
+
+---
 ## 2026-12-12 (daily run)
 
 - YouTube 24273515703: Dec 5-11 $35.69, 3 clicks, 5,995 views, click rate
