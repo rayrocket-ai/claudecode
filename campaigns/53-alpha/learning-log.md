@@ -4,6 +4,18 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-15 (daily run)
+
+- YouTube 24273515703: Dec 8-14 $35.42, 2 clicks, 6,110 views, click rate
+  0.03%, about $17.71 a click. Dec 14: $5.02, 861 views, 0 clicks. Three
+  days in a row with no clicks.
+- Facebook awareness 52516371756316: Dec 8-14 $33.52, 11 clicks, 16,717
+  impressions, click rate 0.07%, about $3.05 a click, no leads. Dec 14:
+  $4.34, 0 clicks (Dec 13: $5.68, 1).
+- Read: both ads at their weakest. Alpha buyer interest is coming from
+  REALTOR.ca and showings, not from these ads. Pause YouTube proposal stands.
+
+---
 ## 2026-12-14 (daily run)
 
 - YouTube 24273515703: Dec 7-13 $35.49, 2 clicks, 6,049 views, click rate
