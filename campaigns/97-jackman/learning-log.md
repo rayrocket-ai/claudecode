@@ -4,6 +4,11 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-17 (daily run)
+
+- No ad and no video. Showing booked today.
+
+---
 ## 2026-12-16 (daily run)
 
 - No ad and no video. Showing booked for Dec 17.

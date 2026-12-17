@@ -4,6 +4,18 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-17 (daily run)
+
+- YouTube 24273515703: Dec 10-16 $35.27, 3 clicks, 6,298 views, click rate
+  0.05%, about $11.76 a click. Dec 16: $4.97, 829 views, 1 click (Dec 15:
+  $5.05, 1,112, 1). View rate 66%, 65% watch to the end.
+- Facebook awareness 52516371756316: Dec 10-16 $34.65, 11 clicks, 17,545
+  impressions, click rate 0.06%, about $3.15 a click, no leads. Dec 16:
+  $5.41, 3 clicks (Dec 15: $5.50, 2).
+- Read: people watch the YouTube video to the end but do not click. The
+  video works as reach, not as a lead source. Pause YouTube proposal stands.
+
+---
 ## 2026-12-16 (daily run)
 
 - YouTube 24273515703: Dec 9-15 $35.30, 2 clicks, 6,237 views, click rate
