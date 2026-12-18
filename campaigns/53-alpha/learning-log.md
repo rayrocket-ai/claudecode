@@ -4,6 +4,18 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-18 (daily run)
+
+- YouTube 24273515703: Dec 11-17 $35.20, 4 clicks, 6,435 views, click rate
+  0.06%, about $8.80 a click. Dec 17: $5.00, 1,017 views, 1 click (Dec 16:
+  $4.97, 828, 1). Third day in a row with a click.
+- Facebook awareness 52516371756316: Dec 11-17 $35.67, 12 clicks, 18,029
+  impressions, click rate 0.07%, about $2.97 a click, no leads. Dec 17:
+  $4.52, 2 clicks (Dec 16: $5.41, 3).
+- Read: YouTube cost per click best in two weeks, still no ad leads. Pause
+  YouTube proposal stands while the old price is on screen.
+
+---
 ## 2026-12-17 (daily run)
 
 - YouTube 24273515703: Dec 10-16 $35.27, 3 clicks, 6,298 views, click rate
