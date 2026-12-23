@@ -4,6 +4,11 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-23 (daily run)
+
+- No ad and no video. Listing status is moving; check before building anything.
+
+---
 ## 2026-12-22 (daily run)
 
 - No ad and no video.
