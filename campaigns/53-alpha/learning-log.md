@@ -4,6 +4,11 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-26 (heal)
+
+- Facebook awareness 52516371756316 PAUSED on Ray's go-ahead in chat. YouTube 24273515703 still live: Ray to pause it in the Google Ads web app.
+
+---
 ## 2026-12-26 (daily run)
 
 - YouTube 24273515703: Dec 19-25 $34.05, 2 clicks, 7,168 impressions, click
