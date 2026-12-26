@@ -12,7 +12,7 @@ assert.strictEqual(c.ontarioLTT(55000), 275, "ON LTT $55k");
 assert.strictEqual(c.ontarioLTT(2000000), 36475, "ON LTT $2M");
 assert.strictEqual(c.ontarioLTT(3000000), 61475, "ON LTT $3M (2.5% top)");
 // Toronto luxury tiers: $3.5M = 36,475 (to 2M) + 25,000 (2-3M @2.5%) + 17,500 (3-3.5M @3.5%)
-assert.strictEqual(c.torontoLTT(3500000), 78975, "Toronto MLTT $3.5M luxury tiers");
+assert.strictEqual(c.torontoLTT(3500000), 83475, "Toronto MLTT $3.5M (rates as of April 1, 2026)");
 
 // First-time buyer rebates
 assert.strictEqual(c.ontarioFtbRebate(1000000), 4000, "ON FTB rebate cap");

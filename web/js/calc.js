@@ -27,18 +27,18 @@ const ON_LTT_BRACKETS = [
   [Infinity, 0.025],
 ];
 
-// Toronto MLTT: mirrors provincial brackets to $2M, then the 2024 luxury tiers.
+// Toronto MLTT: mirrors provincial brackets to $2M, then the luxury tiers in effect since April 1, 2026.
 const TORONTO_LTT_BRACKETS = [
   [55000, 0.005],
   [250000, 0.01],
   [400000, 0.015],
   [2000000, 0.02],
   [3000000, 0.025],
-  [4000000, 0.035],
-  [5000000, 0.045],
-  [10000000, 0.055],
-  [20000000, 0.065],
-  [Infinity, 0.075],
+  [4000000, 0.044],
+  [5000000, 0.0545],
+  [10000000, 0.065],
+  [20000000, 0.0755],
+  [Infinity, 0.086],
 ];
 
 function ontarioLTT(price) {

@@ -1,0 +1,309 @@
+<!-- Ray Ahmadi home cost calculator. Paste this whole block into the GoHighLevel custom code element. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: inputs column on the left, sticky results on the right; one column on phones */
+.rhc{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#14213d; --muted:#5b6478; --line:#dfe3ea;
+  --accent:#e8622c; --accent-ink:#ffffff; --soft:#fdeee7; --good:#1f7a55; --warn:#a15c00; --warn-bg:#fff4e0;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.rhc *{box-sizing:border-box}
+.rhc{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.rhc .wrap{max-width:1120px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rhc header.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.rhc .brand{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.01em}
+.rhc .brand span{color:var(--accent)}
+.rhc .tag{color:var(--muted);font-size:13px}
+.rhc h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4.4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.rhc .lede{color:var(--muted);max-width:62ch;margin:0 0 26px}
+.rhc .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.rhc .grid{grid-template-columns:minmax(0,1fr)}}
+.rhc .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.rhc .panel h2{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:600}
+.rhc .section+.section{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.rhc .fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px}
+.rhc .fields>*{min-width:0}
+.rhc .inp input{width:100%}
+@media (max-width:480px){.rhc .fields{grid-template-columns:1fr}}
+.rhc .full{grid-column:1/-1}
+.rhc label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.rhc .hint{font-weight:400;color:var(--muted);font-size:12.5px}
+.rhc .inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--bg);overflow:hidden}
+.rhc .inp:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.rhc .inp span{padding:0 10px;color:var(--muted);font-size:14px}
+.rhc .inp input,.rhc .inp select{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:500;padding:10px 10px 10px 0;font-variant-numeric:tabular-nums;outline:none}
+.rhc .inp select{padding-left:10px}
+.rhc .inp input:first-child{padding-left:10px}
+.rhc .seg{display:flex;border:1px solid var(--line);border-radius:9px;padding:3px;background:var(--bg);gap:3px}
+.rhc .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;padding:8px 6px;border-radius:7px;cursor:pointer}
+.rhc .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.rhc .seg button:focus-visible{outline:2px solid var(--accent)}
+.rhc .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:500}
+.rhc .check input{margin-top:3px;accent-color:var(--accent)}
+.rhc .note{font-size:13px;border-radius:9px;padding:10px 12px;background:var(--warn-bg);color:var(--warn)}
+.rhc .results{position:sticky;top:max(16px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:16px}
+@media (max-width:860px){.rhc .results{position:static}}
+.rhc .hero{background:var(--ink);color:var(--bg);border-radius:14px;padding:20px 22px}
+.rhc .hero .lbl{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:600}
+.rhc .hero .big{font-family:var(--display);font-weight:700;font-size:clamp(34px,5vw,46px);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}
+.rhc .hero .sub{font-size:13.5px;opacity:.8;margin-top:4px}
+.rhc .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rhc .mini{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rhc .mini .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.rhc .mini .val{font-family:var(--display);font-weight:700;font-size:26px;font-variant-numeric:tabular-nums;margin-top:2px}
+.rhc .mini .val.acc{color:var(--accent)}
+.rhc .mini .s{font-size:12.5px;color:var(--muted)}
+.rhc table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.rhc td{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+.rhc td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px}
+.rhc td small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.rhc tr.neg td:last-child{color:var(--good)}
+.rhc tr.tot td{border-bottom:0;padding-top:12px;font-weight:700;font-size:15px}
+.rhc .hst{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:14px}
+.rhc .hst b{color:var(--accent)}
+.rhc .glabel{font-family:var(--display);font-weight:700;font-size:15px;margin-top:6px;margin-bottom:-6px;display:flex;align-items:center;gap:10px}
+.rhc .glabel::after{content:"";flex:1;height:1px;background:var(--line)}
+.rhc .rate-out{border:1px dashed var(--line);border-radius:9px;padding:9px 12px;font-family:var(--display);font-weight:700;font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums}
+.rhc .fine{color:var(--muted);font-size:12.5px;margin-top:22px;max-width:80ch}
+.rhc .contact{margin-top:10px;font-size:14px}
+.rhc .contact strong{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.rhc .big,.rhc .val{transition:color .2s}}
+.rhc [hidden]{display:none!important}
+.rhc .bar{display:none}
+@media (max-width:860px){.rhc .wrap{padding-bottom:0}.rhc .bar{display:flex;justify-content:space-between;gap:12px;position:sticky;bottom:0;z-index:5;margin:18px -16px 0;padding:10px 16px max(10px,env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff}
+.rhc .bar div{font-size:11.5px;opacity:.95}.rhc .bar b{display:block;font-family:var(--display);font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}.rhc .bar div:last-child{text-align:right}}
+</style>
+
+<div class="rhc">
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Ray Ahmadi <span>Real Estate</span></div>
+    <div class="tag">Ontario · Toronto · New construction</div>
+  </header>
+
+  <h1>What it really costs to buy</h1>
+  <p class="lede">Enter the price once. See the cash you need on closing day, your monthly payment, and the income you need to qualify, all on one page.</p>
+
+  <div class="grid">
+    <form class="panel" id="form" autocomplete="off">
+      <div class="section">
+        <h2>The home</h2>
+        <div class="fields">
+          <label class="f full">Purchase price
+            <div class="inp"><span>$</span><input id="price" inputmode="numeric" value="899,000"></div>
+          </label>
+          <div class="f full"><span style="font-weight:600;font-size:14px">Property location</span>
+            <div class="seg" data-key="loc"><button type="button" data-v="toronto">Toronto</button><button type="button" data-v="ontario" aria-pressed="true">Outside Toronto</button></div>
+          </div>
+          <div class="f"><span style="font-weight:600;font-size:14px">First-time buyer? <span class="hint">Land transfer tax rebates</span></span>
+            <div class="seg" data-key="fthb"><button type="button" data-v="yes" aria-pressed="true">Yes</button><button type="button" data-v="no">No</button></div>
+          </div>
+          <div class="f"><span style="font-weight:600;font-size:14px">Property type <span class="hint">HST applies to new builds</span></span>
+            <div class="seg" data-key="type"><button type="button" data-v="resale" aria-pressed="true">Resale</button><button type="button" data-v="new">New build</button></div>
+          </div>
+          <label class="check full" id="hstWrap" hidden><input type="checkbox" id="hstWindow" checked> Agreement signed with the builder between April 1, 2026 and March 31, 2027 (Ontario enhanced HST rebate)</label>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Down payment and mortgage</h2>
+        <div class="fields">
+          <label class="f">Down payment
+            <div class="inp"><input id="downPct" inputmode="decimal" value="20"><span>%</span></div>
+          </label>
+          <label class="f">Deposit already paid <span class="hint">Part of the down payment</span>
+            <div class="inp"><span>$</span><input id="deposit" inputmode="numeric" value="0"></div>
+          </label>
+          <label class="f">Prime rate
+            <div class="inp"><input id="prime" inputmode="decimal" value="4.95"><span>%</span></div>
+          </label>
+          <label class="f">Discount off prime
+            <div class="inp"><span>−</span><input id="disc" inputmode="decimal" value="0.25"><span>%</span></div>
+          </label>
+          <label class="f">Amortization
+            <div class="inp"><select id="amort"><option value="30" selected>30 years</option><option value="25">25 years</option><option value="20">20 years</option><option value="15">15 years</option><option value="10">10 years</option></select></div>
+          </label>
+          <div class="f"><span style="font-weight:600;font-size:14px">Your rate <span class="hint">Prime minus discount</span></span>
+            <div class="rate-out" id="rateOut">4.70%</div>
+          </div>
+          <div class="note full" id="downNote" hidden></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>One-time closing costs</h2>
+        <div class="fields">
+          <label class="f">Legal fees <span class="hint">Title search and disbursements</span>
+            <div class="inp"><span>$</span><input id="legal" inputmode="numeric" value="1,500"></div>
+          </label>
+          <label class="f">Title insurance <span class="hint">0 to exclude</span>
+            <div class="inp"><span>$</span><input id="title" inputmode="numeric" value="350"></div>
+          </label>
+          <label class="f">Home inspection <span class="hint">0 to exclude</span>
+            <div class="inp"><span>$</span><input id="insp" inputmode="numeric" value="0"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Monthly costs</h2>
+        <div class="fields">
+          <label class="f">Property tax <span class="hint">Per year, estimate</span>
+            <div class="inp"><span>$</span><input id="ptax" inputmode="numeric" value=""></div>
+          </label>
+          <label class="f">Heat and insurance <span class="hint">Per month</span>
+            <div class="inp"><span>$</span><input id="heat" inputmode="numeric" value="200"></div>
+          </label>
+          <label class="f">Condo fees <span class="hint">Per month, 0 if none</span>
+            <div class="inp"><span>$</span><input id="condo" inputmode="numeric" value="0"></div>
+          </label>
+        </div>
+      </div>
+    </form>
+
+    <aside class="results" aria-live="polite">
+      <div class="glabel">On closing day</div>
+      <div class="hero">
+        <div class="lbl">Cash needed on closing day</div>
+        <div class="big" id="rCash">$0</div>
+        <div class="sub" id="rCashSub">After your deposit</div>
+      </div>
+      <div class="panel">
+        <h2>Closing cost breakdown</h2>
+        <table><tbody id="rows"></tbody></table>
+      </div>
+      <div class="hst" id="hstBox" hidden></div>
+
+      <div class="glabel">Every month</div>
+      <div class="duo">
+        <div class="mini"><div class="lbl">Total per month</div><div class="val acc" id="rMonth">$0</div><div class="s" id="rMonthSub">Mortgage, tax and costs</div></div>
+        <div class="mini"><div class="lbl">Income to qualify</div><div class="val" id="rInc">$0</div><div class="s" id="rIncSub">Per year, stress tested</div></div>
+      </div>
+      <div class="panel">
+        <h2>Monthly breakdown</h2>
+        <table><tbody id="mrows"></tbody></table>
+      </div>
+    </aside>
+  </div>
+
+  <p class="fine">Estimates only, using residential rates in effect December 2026. Land transfer tax uses Ontario and Toronto brackets with first-time buyer rebates (up to $4,000 Ontario, $4,475 Toronto), including the Toronto rates for homes over $3 million that took effect April 1, 2026, and the City of Toronto processing fee. Mortgage insurance follows CMHC premiums, with 8% Ontario sales tax on the premium due in cash at closing. Rate defaults to prime (4.95%, December 2026) minus a 0.25% discount. Payments use Canadian semi-annual compounding. Qualifying income uses the federal stress test (your rate + 2% or 5.25%, whichever is higher) at a 39% housing ratio, assuming no other debts. HST relief follows the Ontario enhanced new housing rebate and is usually credited through the builder. Not financial, legal or tax advice.</p>
+  <div class="contact">Questions about your numbers? Ray Ahmadi, Broker, eXp Realty · <strong>416-625-2070</strong> · ray.ahmadi@exprealty.com</div>
+  <div class="bar" aria-hidden="true"><div>Cash on closing day<b id="bCash">$0</b></div><div>Total per month<b id="bMonth">$0</b></div></div>
+</div>
+</div>
+
+<script>
+(function(){
+  const root=document.querySelector(".rhc");
+  const $=id=>root.querySelector("#"+id);
+  const state={loc:"ontario",fthb:"yes",type:"resale"};
+  const money=n=>(n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-CA");
+  const num=id=>{const v=parseFloat(String($(id).value).replace(/[^0-9.]/g,""));return isFinite(v)?v:0};
+  let ptaxTouched=false;
+
+  root.querySelectorAll(".seg").forEach(seg=>{
+    seg.addEventListener("click",e=>{
+      const b=e.target.closest("button");if(!b)return;
+      seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+      state[seg.dataset.key]=b.dataset.v;calc();
+    });
+  });
+  root.querySelectorAll("input,select").forEach(el=>{
+    el.addEventListener("input",()=>{if(el.id==="ptax")ptaxTouched=true;calc()});
+    if(["price","deposit","ptax","heat","condo","legal","title","insp"].includes(el.id)){
+      el.addEventListener("blur",()=>{const v=num(el.id);if(el.value!=="")el.value=v.toLocaleString("en-CA")});
+    }
+  });
+  $("form").addEventListener("submit",e=>e.preventDefault());
+
+  function bracket(p,b){let t=0,prev=0;for(const [cap,r] of b){if(p>prev){t+=(Math.min(p,cap)-prev)*r}prev=cap}return t}
+  const ONT=[[55000,.005],[250000,.01],[400000,.015],[2000000,.02],[Infinity,.025]];
+  const TOR=[[55000,.005],[250000,.01],[400000,.015],[2000000,.02],[3000000,.025],[4000000,.044],[5000000,.0545],[10000000,.065],[20000000,.0755],[Infinity,.086]]; // Toronto rates as of April 1, 2026
+  const TOR_FEE=102.56*1.13; // City processing fee + HST;
+
+  function minDown(p){if(p<=500000)return p*.05;if(p<1500000)return 25000+(p-500000)*.10;return p*.20}
+  function cmhcRate(ltvDown){if(ltvDown>=.20)return 0;if(ltvDown>=.15)return .028;if(ltvDown>=.10)return .031;return .04}
+  function payment(P,ratePct,yrs){if(P<=0)return 0;const r=ratePct/100;if(r===0)return P/(yrs*12);const i=Math.pow(1+r/2,1/6)-1;const n=yrs*12;return P*i/(1-Math.pow(1+i,-n))}
+  function hstRelief(p){if(p<=1000000)return p*.13;if(p<=1500000)return 130000;if(p<1850000)return Math.max(130000*(1850000-p)/350000,24000);return 24000}
+
+  function row(label,val,sub,cls){return `<tr class="${cls||""}"><td>${label}${sub?`<small>${sub}</small>`:""}</td><td>${val}</td></tr>`}
+
+  function calc(){
+    const price=num("price"), isTor=state.loc==="toronto", fthb=state.fthb==="yes", isNew=state.type==="new";
+    $("hstWrap").hidden=!isNew;
+    if(!ptaxTouched){$("ptax").value=Math.round(price*(isTor?.0072:.0095)).toLocaleString("en-CA")}
+
+    // down payment
+    let dpPct=num("downPct")/100, dp=price*dpPct;
+    const md=minDown(price); let note="";
+    if(dp<md-0.5){note=`The minimum down payment at this price is ${money(md)} (${(md/price*100).toFixed(1)}%). Calculations use the minimum.`;dp=md;dpPct=md/price}
+    const insured=dpPct<.20 && price<1500000;
+    let amort=+$("amort").value;
+    if(insured && amort>25 && !(fthb||isNew)){note+=(note?" ":"")+"Insured mortgages over 25 years are only for first-time buyers or new builds. Using 25 years.";amort=25}
+    $("downNote").hidden=!note;$("downNote").textContent=note;
+
+    let prem=0,premRate=0;
+    if(insured){premRate=cmhcRate(dpPct)+(amort>25?.002:0);prem=(price-dp)*premRate}
+    const pst=prem*.08;
+    const loan=price-dp+prem;
+
+    // LTT
+    const ontLTT=bracket(price,ONT), ontReb=fthb?Math.min(ontLTT,4000):0;
+    const torLTT=isTor?bracket(price,TOR):0, torReb=(isTor&&fthb)?Math.min(torLTT,4475):0;
+
+    const legal=num("legal"),title=num("title"),insp=num("insp"),deposit=num("deposit");
+    const torFee=(isTor&&price>0)?TOR_FEE:0;
+    const closing=(ontLTT-ontReb)+(torLTT-torReb)+torFee+pst+legal+title+insp;
+    const cash=dp+closing-deposit;
+
+    let h="";
+    h+=row("Down payment",money(dp),`${(dpPct*100).toFixed(1)}% of price`);
+    h+=row("Ontario land transfer tax",money(ontLTT));
+    if(ontReb)h+=row("Ontario first-time buyer rebate","−"+money(ontReb),"","neg");
+    if(isTor){h+=row("Toronto land transfer tax",money(torLTT));if(torReb)h+=row("Toronto first-time buyer rebate","−"+money(torReb),"","neg");h+=row("Toronto tax processing fee",money(torFee),"City fee plus HST")}
+    if(insured)h+=row("PST on mortgage insurance",money(pst),`8% of ${money(prem)} CMHC premium, paid in cash`);
+    h+=row("Legal fees",money(legal));
+    if(title)h+=row("Title insurance",money(title));
+    if(insp)h+=row("Home inspection",money(insp));
+    if(deposit)h+=row("Less deposit already paid","−"+money(deposit),"","neg");
+    h+=row("Cash needed on closing day",money(cash),"","tot");
+    $("rows").innerHTML=h;
+    $("rCash").textContent=money(Math.max(cash,0));
+    $("rCashSub").textContent=`Closing costs ${money(closing)} on top of your down payment`;
+
+    // HST
+    if(isNew){
+      const inWin=$("hstWindow").checked;
+      const fed=fthb?(price<=1000000?price*.05:(price<1500000?50000*(1500000-price)/500000:0)):0;
+      const relief=inWin?hstRelief(price):Math.min(24000,price*.06)+fed;
+      $("hstBox").hidden=false;
+      $("hstBox").innerHTML=inWin
+        ?`<b>New build HST relief, est. ${money(relief)}.</b> With the Ontario enhanced rebate, all individual buyers can get up to the full 13% back on a primary residence (up to $130,000). Builder prices usually include HST with the rebate credited at closing, so confirm the price is HST-inclusive.`
+        :`<b>Standard new build HST rebates, est. ${money(relief)}.</b> Up to $24,000 provincial${fthb?" plus the federal first-time buyer GST rebate (up to $50,000)":""}. Agreements outside the April 1, 2026 to March 31, 2027 window do not get the enhanced 13% relief.`;
+    } else $("hstBox").hidden=true;
+
+    // monthly
+    const prime=num("prime"), disc=num("disc"), rate=Math.max(prime-disc,0), pay=payment(loan,rate,amort);
+    $("rateOut").textContent=rate.toFixed(2)+"%";
+    const qRate=Math.max(rate+2,5.25), qPay=payment(loan,qRate,amort);
+    const ptax=num("ptax")/12, heat=num("heat"), condo=num("condo");
+    const housing=qPay+ptax+heat+condo*.5;
+    const income=housing/.39*12;
+    $("rMonth").textContent=money(pay+ptax+heat+condo);
+    $("rMonthSub").textContent=`Mortgage ${money(pay)} + tax and costs`;
+    $("rInc").textContent=money(income);
+    $("rIncSub").textContent=`Qualified at ${qRate.toFixed(2)}%`;
+    $("bCash").textContent=$("rCash").textContent;$("bMonth").textContent=$("rMonth").textContent;
+    let m="";
+    m+=row("Mortgage payment",money(pay),`${money(loan)} at ${rate.toFixed(2)}% (prime ${prime.toFixed(2)}% − ${disc.toFixed(2)}%), ${amort} years`);
+    m+=row("Property tax",money(ptax));
+    m+=row("Heat and insurance",money(heat));
+    if(condo)m+=row("Condo fees",money(condo));
+    m+=row("Total per month",money(pay+ptax+heat+condo),"","tot");
+    $("mrows").innerHTML=m;
+  }
+  calc();
+})();
+</script>
