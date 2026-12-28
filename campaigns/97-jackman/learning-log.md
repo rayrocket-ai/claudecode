@@ -4,6 +4,11 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-28 (daily run)
+
+- No ad and no video. One buyer showing was cancelled Dec 27 and another is booked Dec 28.
+
+---
 ## 2026-12-27 (daily run)
 
 - No ad and no video. Showing activity in the inbox again, so the listing looks active.
