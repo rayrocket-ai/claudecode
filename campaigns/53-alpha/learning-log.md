@@ -4,6 +4,16 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2026-12-30 (daily run)
+
+- YouTube 24273515703 (still live): Dec 23-29 $33.12, 4 clicks, 7,506
+  impressions, click rate 0.05%, about $8.28 a click (Dec 22-28: $33.38,
+  2 clicks). Dec 29: $4.59, 2 clicks, 1,066 impressions.
+- Facebook awareness 52516371756316: still PAUSED. No spend since Dec 26.
+- Read: two clicks on Dec 29 halved cost per click. Ray asked on Dec 24 to
+  pause Alpha ads; YouTube still needs pausing in the Google Ads web app.
+
+---
 ## 2026-12-29 (daily run)
 
 - YouTube 24273515703 (still live): Dec 22-28 $33.38, 2 clicks, 7,465
