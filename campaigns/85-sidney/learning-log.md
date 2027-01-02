@@ -4,6 +4,11 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2027-01-02 (daily run)
+
+- Campaign 24461687730 stays paused. Do not switch on. Ray to confirm.
+
+---
 ## 2027-01-01 (daily run)
 
 - Campaign 24461687730 stays paused. Do not switch on. Ray to confirm.

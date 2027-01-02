@@ -4,6 +4,11 @@ Every test gets: hypothesis, variants, spend, result, decision, lesson.
 Newest entries at the top.
 
 ---
+## 2027-01-02 (daily run)
+
+- No ad and no video. A showing request for Jan 2 was denied on Jan 1.
+
+---
 ## 2027-01-01 (daily run)
 
 - No ad and no video. No new showing activity in the last day.
